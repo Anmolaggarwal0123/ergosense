@@ -8,6 +8,7 @@ import tempfile
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.engines.pose import PoseEstimator
 from app.engines.reba import REBAEngine
@@ -27,11 +28,11 @@ pose_estimator = PoseEstimator()
 reba_engine = REBAEngine()
 rula_engine = RULAEngine()
 
-os.makedirs("app/static", exist_ok=True)
+app.mount("/assets", StaticFiles(directory="client/dist/assets"), name="assets")
 
 @app.get("/", response_class=HTMLResponse)
 def read_root():
-    index_path = "app/static/index.html"
+    index_path = "client/dist/index.html"
     if os.path.exists(index_path):
         with open(index_path, "r", encoding="utf-8") as f:
             return f.read()
